@@ -1,0 +1,14 @@
+{
+  "name": "@vossbrands/release-guard",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Bounded read-only local Git release hygiene scan",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test"
+  }
+}
