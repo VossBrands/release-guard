@@ -47,11 +47,13 @@ export function scanContent(bytes) {
     if(!bytes.isWellFormed()) return skipped('invalid-utf8');
     source=bytes;
   } else {
-    if(bytes.includes(0)) return skipped('binary');
+    // Match the policy scanners' conservative text boundary: ASCII controls
+    // other than tab, line feed and carriage return indicate opaque input.
+    if(bytes.some(b => (b < 32 && b !== 9 && b !== 10 && b !== 13) || b === 127)) return skipped('binary');
     try { source=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(bytes); }
     catch { return skipped('invalid-utf8'); }
   }
-  if(source.includes('\0')) return skipped('binary');
+  if(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(source)) return skipped('binary');
   const findings=[];
   let lineNumber=0;
   for(const line of source.split(/\r\n|\r|\n/)) {
