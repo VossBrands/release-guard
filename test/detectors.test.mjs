@@ -73,6 +73,20 @@ test('bounds and binary skip statuses are fixed, with no input data returned',()
   ]) assert.deepEqual(scanContent(input),{findings:[],skipped:true,reason});
   assert.equal(scanContent('a'.repeat(MAX_SCAN_BYTES)).skipped,false);
 });
+test('rejects control-only binary without NUL and preserves supported UTF-8 text',()=>{
+  const disallowed = [...Array(32).keys(),127].filter(code=>![9,10,13].includes(code));
+  for (const code of disallowed) {
+    const expected={findings:[],skipped:true,reason:'binary'};
+    const text='synthetic-fixture'+String.fromCharCode(code);
+    assert.deepEqual(scanContent(text),expected);
+    assert.deepEqual(scanContent(Buffer.from(text)),expected);
+  }
+  const binary=Buffer.from([1,2,3,127]);
+  assert.deepEqual(scanContent(binary),{findings:[],skipped:true,reason:'binary'});
+  const clean='Café — revisão ✅\ttext\nmore\r\nend\rnext';
+  assert.deepEqual(scanContent(clean),{findings:[],skipped:false});
+  assert.deepEqual(scanContent(Buffer.from(clean)),{findings:[],skipped:false});
+});
 test('finding cap is explicit and retains only safe metadata',()=>{
   const result=scanContent(Array(MAX_FINDINGS+1).fill(github).join('\n'));
   assert.equal(result.skipped,true); assert.equal(result.reason,'finding-limit');

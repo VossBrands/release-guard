@@ -184,6 +184,31 @@ test('binary and oversized tracked objects fail closed with incomplete coverage'
   assert.deepEqual(await snapshot(f),before);
 });
 
+test('tracked UTF-8-decodable control-byte binary without NUL fails closed', async t => {
+  const f=await fixture(t);
+  const file='synthetic-control-only.bin';
+  await put(f.repo,file,Buffer.from([1,2,3,127]));
+  f.invoke('add',file);
+  f.invoke('commit','-m','Synthetic control-byte fixture');
+  const before=await snapshot(f);
+  const result=run(f.repo);
+  assertExit(result,2);
+  const report=parse(result);
+  assert.equal(report.complete,false);
+  assert.equal(report.counts.blobs,1);
+  assert.equal(report.counts.skipped,1);
+  assert.equal(report.summary.total,0);
+  assert.deepEqual(report.limitations,['binary']);
+  const rawControls=String.fromCharCode(1,2,3,127);
+  noLeaks(result,[f.repo,file,rawControls]);
+  const markdown=run(f.repo,'markdown');
+  assertExit(markdown,2);
+  assert.match(markdown.stdout,/Status: incomplete; review limitations/);
+  assert.match(markdown.stdout,/^- binary$/m);
+  noLeaks(markdown,[f.repo,file,rawControls]);
+  assert.deepEqual(await snapshot(f),before);
+});
+
 test('unsupported repository and malformed arguments return 2 without exposing raw input', async t => {
   const f=await fixture(t);
   // Bare repositories are deliberately outside the supported normal checkout scope.

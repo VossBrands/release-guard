@@ -48,7 +48,7 @@ read-only evaluation scope with explicit incomplete outcomes.
 Any skipped, unreadable, unsupported, malformed or over-limit input cannot
 produce a clean complete report. If traversal cannot establish the supported
 scope or output cannot be safely delivered, the result is incomplete (exit 2).
-Binary or invalid UTF-8 data is not treated as safely scanned text. A tracked symbolic-link target is scanned as raw Git blob text, never followed as a filesystem link, and marks coverage incomplete.
+Binary or invalid UTF-8 data is not treated as safely scanned text. The heuristic conservatively treats ASCII control bytes other than tab, line feed and carriage return (including DEL) as binary, even when the bytes decode as UTF-8. A tracked symbolic-link target is scanned as raw Git blob text, never followed as a filesystem link, and marks coverage incomplete.
 
 ### Trust boundary and exclusions
 
